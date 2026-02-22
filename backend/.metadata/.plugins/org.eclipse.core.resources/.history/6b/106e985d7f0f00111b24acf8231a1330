@@ -1,0 +1,5 @@
+package com.foodwaste.service;
+
+public class FoodItemRepository {
+
+}

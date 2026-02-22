@@ -1,0 +1,5 @@
+package com.foodwaste.config;
+
+public class SecurityConfig {
+
+}

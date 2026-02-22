@@ -1,0 +1,126 @@
+/* App level styles - layout specific */
+.layout {
+  display: flex; min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 230px; background: var(--slate-900);
+  display: flex; flex-direction: column;
+  position: fixed; top: 0; left: 0; height: 100vh;
+  transition: width 0.25s ease; z-index: 100;
+}
+.layout.collapsed .sidebar { width: 64px; }
+
+.sidebar-header {
+  padding: 18px 14px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+.logo { display: flex; align-items: center; gap: 10px; }
+.logo-icon { font-size: 22px; flex-shrink: 0; }
+.logo-text  { color: white; font-weight: 700; font-size: 0.95rem; white-space: nowrap; }
+
+.collapse-btn {
+  background: rgba(255,255,255,0.08); border: none;
+  color: white; width: 26px; height: 26px;
+  border-radius: 6px; cursor: pointer; font-size: 11px;
+  display: flex; align-items: center; justify-content: center;
+}
+.collapse-btn:hover { background: rgba(255,255,255,0.15); }
+
+.sidebar-nav {
+  flex: 1; padding: 14px 10px;
+  display: flex; flex-direction: column; gap: 3px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 11px;
+  padding: 10px 11px; border-radius: 8px;
+  text-decoration: none; color: var(--slate-400);
+  font-size: 0.875rem; font-weight: 500;
+  transition: all 0.15s; white-space: nowrap;
+}
+.nav-item:hover  { background: rgba(255,255,255,0.06); color: white; }
+.nav-item.active { background: var(--green-600); color: white; }
+.nav-icon  { font-size: 17px; flex-shrink: 0; }
+
+.sidebar-footer {
+  padding: 14px 10px;
+  border-top: 1px solid rgba(255,255,255,0.07);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.user-info {
+  display: flex; align-items: center; gap: 9px; padding: 4px;
+}
+.user-avatar {
+  width: 34px; height: 34px; border-radius: 8px;
+  background: var(--green-600); color: white;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.85rem; flex-shrink: 0;
+}
+.user-name       { color: white; font-size: 0.82rem; font-weight: 600; }
+.user-restaurant { color: var(--slate-400); font-size: 0.73rem; }
+
+.logout-btn {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 11px; border-radius: 8px;
+  background: none; border: 1px solid rgba(255,255,255,0.08);
+  color: var(--slate-400); cursor: pointer;
+  font-family: 'Inter', sans-serif; font-size: 0.875rem;
+  transition: all 0.15s; width: 100%;
+}
+.logout-btn:hover { background: rgba(239,68,68,0.12); color: #ef4444; border-color: rgba(239,68,68,0.3); }
+
+/* Main content */
+.main-content {
+  margin-left: 230px; flex: 1;
+  padding: 28px; min-height: 100vh;
+  transition: margin-left 0.25s ease;
+}
+.layout.collapsed .main-content { margin-left: 64px; }
+
+/* Auth pages */
+.auth-page  { display: flex; min-height: 100vh; }
+.auth-left  {
+  flex: 1; background: var(--slate-900); padding: 56px;
+  display: flex; flex-direction: column; justify-content: center;
+  position: relative; overflow: hidden;
+}
+.auth-left::before {
+  content: ''; position: absolute; top: -80px; right: -80px;
+  width: 350px; height: 350px;
+  background: radial-gradient(circle, rgba(16,185,129,0.12), transparent 70%);
+  border-radius: 50%;
+}
+.brand-logo   { font-size: 44px; margin-bottom: 14px; }
+.auth-brand h1 { font-size: 2rem; font-weight: 700; color: white; margin-bottom: 10px; }
+.auth-brand p  { color: var(--slate-400); font-size: 0.95rem; line-height: 1.6; }
+.auth-features { margin-top: 40px; display: flex; flex-direction: column; gap: 14px; }
+.feature-item  { display: flex; align-items: center; gap: 12px; color: var(--slate-300); font-size: 0.9rem; }
+
+.auth-right {
+  width: 460px; display: flex; align-items: center;
+  justify-content: center; padding: 36px; background: var(--slate-50);
+}
+.auth-card {
+  background: white; border-radius: 16px; padding: 36px;
+  width: 100%; border: 1px solid var(--slate-200);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+}
+.auth-card-header        { margin-bottom: 24px; }
+.auth-card-header h2     { font-size: 1.4rem; font-weight: 700; color: var(--slate-900); }
+.auth-card-header p      { color: var(--slate-500); margin-top: 4px; font-size: 0.88rem; }
+.auth-form               { display: flex; flex-direction: column; gap: 14px; }
+.auth-submit             { width: 100%; justify-content: center; padding: 12px; margin-top: 6px; }
+.auth-error              { background: var(--red-100); color: var(--red-500); padding: 11px 14px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 14px; }
+.auth-footer             { text-align: center; margin-top: 18px; color: var(--slate-500); font-size: 0.85rem; }
+.auth-footer a           { color: var(--green-600); font-weight: 600; text-decoration: none; }
+.auth-footer a:hover     { text-decoration: underline; }
+
+@media (max-width: 860px) {
+  .auth-left  { display: none; }
+  .auth-right { width: 100%; }
+  .main-content { margin-left: 64px; padding: 18px; }
+  .sidebar { width: 64px; }
+  .logo-text, .nav-label, .user-name, .user-restaurant { display: none; }
+}

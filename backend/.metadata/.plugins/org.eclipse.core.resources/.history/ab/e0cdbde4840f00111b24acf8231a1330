@@ -1,0 +1,51 @@
+package com.foodwaste.dto;
+
+import jakarta.validation.constraints.*;
+import lombok.*;
+
+public class AuthDTOs {
+
+    @Data @NoArgsConstructor @AllArgsConstructor
+    public static class RegisterRequest {
+        @NotBlank(message = "Full name required")
+        private String fullName;
+
+        @Email(message = "Invalid email")
+        @NotBlank(message = "Email required")
+        private String email;
+
+        @Size(min = 6, message = "Password min 6 chars")
+        @NotBlank(message = "Password required")
+        private String password;
+
+        @NotBlank(message = "Restaurant name required")
+        private String restaurantName;
+
+        private String restaurantAddress;
+        private String phone;
+    }
+
+    @Data @NoArgsConstructor @AllArgsConstructor
+    public static class LoginRequest {
+        @Email @NotBlank
+        private String email;
+
+        @NotBlank
+        private String password;
+    }
+
+    @Data @AllArgsConstructor @NoArgsConstructor
+    public static class AuthResponse {
+        private String token;
+        private String email;
+        private String fullName;
+        private String restaurantName;
+        private String role;
+    }
+
+    @Data @AllArgsConstructor @NoArgsConstructor
+    public static class MessageResponse {
+        private String message;
+        private boolean success;
+    }
+}

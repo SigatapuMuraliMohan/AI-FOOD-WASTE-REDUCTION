@@ -1,0 +1,57 @@
+package com.foodwaste.controller;
+
+import com.foodwaste.dto.PredictionDTOs.*;
+import com.foodwaste.entity.User;
+import com.foodwaste.service.AuthService;
+import com.foodwaste.service.PredictionService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/predictions")
+@RequiredArgsConstructor
+public class PredictionController {
+
+    private final PredictionService predictionService;
+    private final AuthService       authService;
+
+    // POST /api/predictions/records
+    @PostMapping("/records")
+    public ResponseEntity<ProductionRecordResponse> addRecord(
+            @Valid @RequestBody ProductionRecordRequest request,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        User user = authService.getCurrentUser(userDetails.getUsername());
+        return ResponseEntity.ok(predictionService.addRecord(request, user));
+    }
+
+    // GET /api/predictions/records
+    @GetMapping("/records")
+    public ResponseEntity<List<ProductionRecordResponse>> getHistory(
+            @AuthenticationPrincipal UserDetails userDetails) {
+        User user = authService.getCurrentUser(userDetails.getUsername());
+        return ResponseEntity.ok(predictionService.getHistory(user));
+    }
+
+    // POST /api/predictions/predict
+    @PostMapping("/predict")
+    public ResponseEntity<PredictionResponse> predict(
+            @Valid @RequestBody PredictionRequest request,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        User user = authService.getCurrentUser(userDetails.getUsername());
+        return ResponseEntity.ok(predictionService.predict(request, user));
+    }
+
+    // GET /api/predictions/food-items
+    @GetMapping("/food-items")
+    public ResponseEntity<List<String>> getTrackedItems(
+            @AuthenticationPrincipal UserDetails userDetails) {
+        User user = authService.getCurrentUser(userDetails.getUsername());
+        return ResponseEntity.ok(predictionService.getTrackedItems(user));
+    }
+}

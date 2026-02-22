@@ -1,0 +1,30 @@
+package com.foodwaste.controller;
+
+import com.foodwaste.entity.User;
+import com.foodwaste.service.AuthService;
+import com.foodwaste.service.RecipeService;
+import com.foodwaste.service.RecipeService.RecipeSuggestion;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/recipes")
+@RequiredArgsConstructor
+public class RecipeController {
+
+    private final RecipeService recipeService;
+    private final AuthService   authService;
+
+    // GET /api/recipes/suggestions
+    @GetMapping("/suggestions")
+    public ResponseEntity<List<RecipeSuggestion>> getSuggestions(
+            @AuthenticationPrincipal UserDetails userDetails) {
+        User user = authService.getCurrentUser(userDetails.getUsername());
+        return ResponseEntity.ok(recipeService.getSuggestedRecipes(user));
+    }
+}

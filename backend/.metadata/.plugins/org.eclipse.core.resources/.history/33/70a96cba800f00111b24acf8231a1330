@@ -1,0 +1,5 @@
+package com.foodwaste.controller;
+
+public class WasteLogController {
+
+}

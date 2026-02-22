@@ -1,0 +1,51 @@
+package com.foodwaste.dto;
+
+import jakarta.validation.constraints.*;
+import lombok.*;
+import java.time.LocalDate;
+
+public class PredictionDTOs {
+
+    @Data @NoArgsConstructor @AllArgsConstructor
+    public static class ProductionRecordRequest {
+        @NotBlank private String    foodItem;
+        @NotBlank private String    category;
+        @NotNull  private Double    quantityProduced;
+        @NotNull  private Double    quantitySold;
+        @NotNull  private Double    quantityWasted;
+        @NotNull  private LocalDate recordDate;
+                  private String    notes;
+    }
+
+    @Data @NoArgsConstructor @AllArgsConstructor
+    public static class PredictionRequest {
+        @NotBlank private String    foodItem;
+        @NotNull  private LocalDate targetDate;
+    }
+
+    @Data @NoArgsConstructor @AllArgsConstructor
+    public static class PredictionResponse {
+        private String    foodItem;
+        private LocalDate targetDate;
+        private String    dayOfWeek;
+        private Double    predictedQuantity;
+        private Double    averageSalesRate;
+        private Double    wasteReductionSuggestion;
+        private String    recommendation;
+        private String    confidence;
+        private int       dataPointsUsed;
+    }
+
+    @Data @NoArgsConstructor @AllArgsConstructor
+    public static class ProductionRecordResponse {
+        private Long      id;
+        private String    foodItem;
+        private String    category;
+        private Double    quantityProduced;
+        private Double    quantitySold;
+        private Double    quantityWasted;
+        private LocalDate recordDate;
+        private String    dayOfWeek;
+        private Double    efficiencyRate;
+    }
+}

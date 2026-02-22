@@ -1,0 +1,132 @@
+package com.foodwaste.service;
+
+import com.foodwaste.dto.PredictionDTOs.*;
+import com.foodwaste.entity.ProductionRecord;
+import com.foodwaste.entity.User;
+import com.foodwaste.repository.ProductionRecordRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class PredictionService {
+
+    private final ProductionRecordRepository productionRecordRepository;
+
+    // ── Add daily production record ──
+    public ProductionRecordResponse addRecord(ProductionRecordRequest request, User user) {
+        ProductionRecord record = ProductionRecord.builder()
+                .foodItem(request.getFoodItem())
+                .category(request.getCategory())
+                .quantityProduced(request.getQuantityProduced())
+                .quantitySold(request.getQuantitySold())
+                .quantityWasted(request.getQuantityWasted())
+                .recordDate(request.getRecordDate())
+                .notes(request.getNotes())
+                .user(user)
+                .build();
+
+        ProductionRecord saved = productionRecordRepository.save(record);
+        return toResponse(saved);
+    }
+
+    // ── Get all history ──
+    public List<ProductionRecordResponse> getHistory(User user) {
+        return productionRecordRepository.findByUser(user).stream()
+                .map(this::toResponse)
+                .collect(Collectors.toList());
+    }
+
+    // ── Get tracked food items ──
+    public List<String> getTrackedItems(User user) {
+        return productionRecordRepository.findDistinctFoodItemsByUser(user);
+    }
+
+    // ── AI Prediction using Weighted Moving Average ──
+    public PredictionResponse predict(PredictionRequest request, User user) {
+        String    foodItem  = request.getFoodItem();
+        LocalDate targetDate = request.getTargetDate();
+        String    dayOfWeek  = targetDate.getDayOfWeek().toString();
+
+        // Get same day-of-week records for accuracy
+        List<ProductionRecord> sameDay = productionRecordRepository
+                .findByUserAndFoodItemAndDayOfWeek(user, foodItem, dayOfWeek);
+
+        // Fallback: all records for this food item
+        List<ProductionRecord> allRecords = productionRecordRepository
+                .findByUserAndFoodItemOrderByRecordDateDesc(user, foodItem);
+
+        List<ProductionRecord> records = sameDay.isEmpty() ? allRecords : sameDay;
+
+        if (records.isEmpty()) {
+            return new PredictionResponse(
+                foodItem, targetDate, dayOfWeek,
+                0.0, 0.0, 0.0,
+                "No historical data found. Add production records first!",
+                "Low", 0
+            );
+        }
+
+        // ── Weighted Moving Average (WMA) ──
+        // More recent = higher weight
+        // Formula: (n*d1 + (n-1)*d2 + ... + 1*dn) / (n + (n-1) + ... + 1)
+        int    n             = records.size();
+        double totalWeight   = (n * (n + 1)) / 2.0;
+        double wmaProduction = 0.0;
+        double wmaSales      = 0.0;
+
+        for (int i = 0; i < n; i++) {
+            double weight   = (n - i); // Recent = higher weight
+            ProductionRecord r = records.get(i);
+            wmaProduction  += weight * r.getQuantityProduced();
+            wmaSales       += weight * r.getQuantitySold();
+        }
+
+        wmaProduction /= totalWeight;
+        wmaSales      /= totalWeight;
+
+        // Combine: 60% sales + 40% production
+        double combined    = (wmaSales * 0.6) + (wmaProduction * 0.4);
+
+        // Add 5% buffer to prevent under-production
+        double predicted   = Math.round(combined * 1.05 * 10.0) / 10.0;
+        double avgSales    = Math.round(wmaSales * 10.0) / 10.0;
+        double wasteReduce = Math.round((wmaProduction - wmaSales) * 10.0) / 10.0;
+
+        // Confidence based on data points
+        String confidence;
+        if (n >= 10)     confidence = "High";
+        else if (n >= 5) confidence = "Medium";
+        else             confidence = "Low";
+
+        String recommendation = String.format(
+            "Based on %d historical records, prepare approximately %.1f units of %s on %s. " +
+            "Average sales rate is %.1f units/day. " +
+            "Includes 5%% buffer to prevent under-production.",
+            n, predicted, foodItem, dayOfWeek, avgSales
+        );
+
+        return new PredictionResponse(
+            foodItem, targetDate, dayOfWeek,
+            predicted, avgSales, wasteReduce,
+            recommendation, confidence, n
+        );
+    }
+
+    // ── Helper ──
+    private ProductionRecordResponse toResponse(ProductionRecord r) {
+        double efficiency = r.getQuantityProduced() > 0
+            ? Math.round((r.getQuantitySold() / r.getQuantityProduced()) * 100.0 * 10.0) / 10.0
+            : 0.0;
+
+        return new ProductionRecordResponse(
+            r.getId(), r.getFoodItem(), r.getCategory(),
+            r.getQuantityProduced(), r.getQuantitySold(), r.getQuantityWasted(),
+            r.getRecordDate(), r.getDayOfWeek(), efficiency
+        );
+    }
+}

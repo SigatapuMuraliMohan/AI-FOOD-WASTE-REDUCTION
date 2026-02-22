@@ -1,0 +1,62 @@
+package com.foodwaste.dto;
+
+import com.foodwaste.entity.FoodItem;
+import jakarta.validation.constraints.*;
+import lombok.*;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+
+public class FoodItemDTOs {
+
+    @Data @NoArgsConstructor @AllArgsConstructor
+    public static class FoodItemRequest {
+        @NotBlank  private String    name;
+        @NotBlank  private String    category;
+        @NotNull   private Double    quantity;
+        @NotBlank  private String    unit;
+        @NotNull   private LocalDate expiryDate;
+                   private String    storageLocation;
+                   private String    notes;
+    }
+
+    @Data @NoArgsConstructor @AllArgsConstructor
+    public static class FoodItemResponse {
+        private Long               id;
+        private String             name;
+        private String             category;
+        private Double             quantity;
+        private String             unit;
+        private LocalDate          expiryDate;
+        private String             storageLocation;
+        private String             notes;
+        private FoodItem.RiskLevel riskLevel;
+        private long               daysUntilExpiry;
+        private LocalDateTime      createdAt;
+
+        public static FoodItemResponse from(FoodItem item) {
+            FoodItemResponse r = new FoodItemResponse();
+            r.id              = item.getId();
+            r.name            = item.getName();
+            r.category        = item.getCategory();
+            r.quantity        = item.getQuantity();
+            r.unit            = item.getUnit();
+            r.expiryDate      = item.getExpiryDate();
+            r.storageLocation = item.getStorageLocation();
+            r.notes           = item.getNotes();
+            r.riskLevel       = item.getRiskLevel();
+            r.daysUntilExpiry = ChronoUnit.DAYS.between(LocalDate.now(), item.getExpiryDate());
+            r.createdAt       = item.getCreatedAt();
+            return r;
+        }
+    }
+
+    @Data @NoArgsConstructor @AllArgsConstructor
+    public static class InventorySummary {
+        private long totalItems;
+        private long highRiskItems;
+        private long mediumRiskItems;
+        private long lowRiskItems;
+        private long expiringToday;
+    }
+}

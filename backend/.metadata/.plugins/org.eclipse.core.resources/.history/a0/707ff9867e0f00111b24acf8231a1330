@@ -1,0 +1,5 @@
+package com.foodwaste.security;
+
+public class JwtUtil {
+
+}

@@ -1,0 +1,89 @@
+package com.foodwaste.controller;
+
+import com.foodwaste.dto.FoodItemDTOs.*;
+import com.foodwaste.entity.User;
+import com.foodwaste.service.AuthService;
+import com.foodwaste.service.FoodItemService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/inventory")
+@RequiredArgsConstructor
+public class FoodItemController {
+
+    private final FoodItemService foodItemService;
+    private final AuthService     authService;
+
+    // GET /api/inventory
+    @GetMapping
+    public ResponseEntity<List<FoodItemResponse>> getAll(@AuthenticationPrincipal UserDetails userDetails) {
+        User user = authService.getCurrentUser(userDetails.getUsername());
+        return ResponseEntity.ok(foodItemService.getAllItems(user));
+    }
+
+    // POST /api/inventory
+    @PostMapping
+    public ResponseEntity<FoodItemResponse> add(
+            @Valid @RequestBody FoodItemRequest request,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        User user = authService.getCurrentUser(userDetails.getUsername());
+        return ResponseEntity.ok(foodItemService.addFoodItem(request, user));
+    }
+
+    // PUT /api/inventory/{id}
+    @PutMapping("/{id}")
+    public ResponseEntity<FoodItemResponse> update(
+            @PathVariable Long id,
+            @Valid @RequestBody FoodItemRequest request,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        User user = authService.getCurrentUser(userDetails.getUsername());
+        return ResponseEntity.ok(foodItemService.updateFoodItem(id, request, user));
+    }
+
+    // DELETE /api/inventory/{id}
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(
+            @PathVariable Long id,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        User user = authService.getCurrentUser(userDetails.getUsername());
+        foodItemService.deleteFoodItem(id, user);
+        return ResponseEntity.noContent().build();
+    }
+
+    // GET /api/inventory/summary
+    @GetMapping("/summary")
+    public ResponseEntity<InventorySummary> getSummary(@AuthenticationPrincipal UserDetails userDetails) {
+        User user = authService.getCurrentUser(userDetails.getUsername());
+        return ResponseEntity.ok(foodItemService.getInventorySummary(user));
+    }
+
+    // GET /api/inventory/high-risk
+    @GetMapping("/high-risk")
+    public ResponseEntity<List<FoodItemResponse>> getHighRisk(@AuthenticationPrincipal UserDetails userDetails) {
+        User user = authService.getCurrentUser(userDetails.getUsername());
+        return ResponseEntity.ok(foodItemService.getHighRiskItems(user));
+    }
+
+    // GET /api/inventory/expiring?days=3
+    @GetMapping("/expiring")
+    public ResponseEntity<List<FoodItemResponse>> getExpiring(
+            @RequestParam(defaultValue = "3") int days,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        User user = authService.getCurrentUser(userDetails.getUsername());
+        return ResponseEntity.ok(foodItemService.getExpiringItems(user, days));
+    }
+
+    // GET /api/inventory/categories
+    @GetMapping("/categories")
+    public ResponseEntity<List<String>> getCategories(@AuthenticationPrincipal UserDetails userDetails) {
+        User user = authService.getCurrentUser(userDetails.getUsername());
+        return ResponseEntity.ok(foodItemService.getCategories(user));
+    }
+}
